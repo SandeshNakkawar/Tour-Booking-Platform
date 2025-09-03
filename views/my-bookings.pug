@@ -1,0 +1,48 @@
+extends base
+
+block content
+  main.main
+    section.section-header
+      .heading-box
+        h1.heading-primary
+          span My bookings
+        p.heading-box__text= bookings && bookings.length ? `${bookings.length} booking${bookings.length === 1 ? '' : 's'} found` : 'No bookings yet'
+
+    section.section-tours
+      if bookings && bookings.length
+        .card-container
+          each b in bookings
+            - const bookedOn = new Date(b.createdAt).toLocaleDateString('en-us', { year: 'numeric', month: 'short', day: '2-digit' });
+            .card
+              .card__header
+                img.card__picture(role='presentation', src=`/img/tours/${b.tour.imageCover}`)
+                h3.heading-tertirary
+                  span= b.tour.name
+              .card__details
+                ul
+                  li
+                    svg
+                      use(xlink:href='/img/icons.svg#icon-calendar')
+                    |  Booked on #{bookedOn}
+                  li
+                    svg
+                      use(xlink:href='/img/icons.svg#icon-clock')
+                    |  #{b.tour.duration} days
+                  li
+                    svg
+                      use(xlink:href='/img/icons.svg#icon-credit-card')
+                    |  $#{b.tour.price}
+                  li
+                    svg
+                      use(xlink:href='/img/icons.svg#icon-check')
+                    |  #{b.paid ? 'Paid' : 'Unpaid'}
+              .card__cta
+                a.btn.btn--green(href=`/tour/${b.tour.slug}`) View tour
+                a.btn.btn--white(href='/billing') Billing
+      else
+        .u-center-text.u-margin-top-huge
+          h2.heading-secondary You have no bookings yet
+          p Explore our tours and make your first booking.
+          a.btn.btn--green(href='/') Browse tours
+
+

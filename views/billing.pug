@@ -1,0 +1,23 @@
+extends base
+
+block content
+  main.main
+    section.section-header
+      .heading-box
+        h1.heading-primary
+          span Billing
+        p.heading-box__text Manage your payments and invoices
+
+    section.section-settings
+      .settings
+        h2.heading-secondary.ma-bt-md Payment methods
+        p.text-muted We recommend managing your payment methods via the Stripe Customer Portal.
+        a.btn.btn--green(href='#' onclick='alert("Customer portal will be available soon."); return false;') Open customer portal
+
+    section.section-invoices
+      .u-center-text.u-margin-top-big
+        h2.heading-secondary Invoices
+        p No invoices to display yet.
+        p.text-muted Invoices will appear here after completed payments.
+
+
