@@ -69,6 +69,33 @@ exports.updateUserData = catchAsync(async (req, res, next) => {
 
 // Render list of user's bookings
 exports.getMyBookings = catchAsync(async (req, res, next) => {
+  // Optional dev fallback: if redirected with a session_id and booking not yet created via webhook,
+  // we create it here to ensure the booking shows up locally (webhook often blocked).
+  if (process.env.NODE_ENV !== 'production' && req.query.session_id) {
+    try {
+      const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+      const session = await stripe.checkout.sessions.retrieve(req.query.session_id);
+      if (session && session.client_reference_id && session.customer_email) {
+        const userDoc = await User.findOne({ email: session.customer_email });
+        if (userDoc) {
+          const existing = await Booking.findOne({
+            tour: session.client_reference_id,
+            user: userDoc.id
+          });
+          if (!existing) {
+            await Booking.create({
+              tour: session.client_reference_id,
+              user: userDoc.id,
+              price: (session.amount_total || 0) / 100
+            });
+          }
+        }
+      }
+    } catch (e) {
+      // ignore fallback errors, page will still render
+    }
+  }
+
   const bookings = await Booking.find({ user: req.user.id }).populate({
     path: 'tour',
     select: 'name slug imageCover duration price summary'
@@ -80,12 +107,23 @@ exports.getMyBookings = catchAsync(async (req, res, next) => {
   });
 });
 
-// Render billing page (placeholder)
-exports.getBilling = (req, res) => {
+// Render billing page with user data and recent bookings
+exports.getBilling = catchAsync(async (req, res, next) => {
+  // Get recent bookings for transaction history
+  const bookings = await Booking.find({ user: req.user.id })
+    .populate({
+      path: 'tour',
+      select: 'name slug imageCover price'
+    })
+    .sort({ createdAt: -1 })
+    .limit(5);
+
   res.status(200).render('billing', {
-    title: 'Billing'
+    title: 'Billing',
+    user: req.user,
+    bookings
   });
-};
+});
 
 // Render user's own reviews
 exports.getMyReviews = catchAsync(async (req, res, next) => {

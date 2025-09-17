@@ -2772,3 +2772,210 @@ html {
     border: 1px solid #ccc;
   }
 }
+
+/* My bookings enhancements */
+.myb .card__details {
+  padding: 2rem 3rem;
+}
+.myb__details {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem 2rem;
+}
+@media only screen and (max-width: 37.5em) {
+  .myb__details { grid-template-columns: 1fr; }
+}
+.myb__detail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: #555;
+}
+.myb__icon {
+  width: 22px;
+  height: 22px;
+  fill: #55c57a;
+  flex: 0 0 auto;
+}
+.myb .card__cta {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.8rem 3rem 2.4rem;
+}
+
+/* Billing page enhancements */
+.bill {
+  padding: 6rem 0;
+}
+.bill__section {
+  margin-bottom: 6rem;
+}
+.bill__section-title {
+  font-size: 2.8rem;
+  color: #333;
+  margin-bottom: 3rem;
+  font-weight: 600;
+  text-align: center;
+}
+.bill__card {
+  text-align: center;
+}
+.bill__card-icon {
+  margin-bottom: 2rem;
+}
+.bill__card-icon svg {
+  width: 6rem;
+  height: 6rem;
+  fill: #55c57a;
+}
+.bill__description {
+  font-size: 1.6rem;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+.bill__features {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.bill__feature {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: #555;
+}
+.bill__feature-icon {
+  width: 2rem;
+  height: 2rem;
+  fill: #55c57a;
+}
+.bill__secure {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.2rem;
+  color: #55c57a;
+  font-weight: 500;
+}
+.bill__secure svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: currentColor;
+}
+.bill__transaction-card {
+  text-align: left;
+}
+.bill__transaction-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.bill__transaction-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 1.4rem;
+  color: #555;
+}
+.bill__icon {
+  width: 2rem;
+  height: 2rem;
+  fill: #55c57a;
+  flex: 0 0 auto;
+}
+.bill__status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+.bill__status--success {
+  background: #d4edda;
+  color: #155724;
+}
+.bill__status svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: currentColor;
+}
+.bill__empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+}
+.bill__empty-icon {
+  margin-bottom: 2rem;
+}
+.bill__empty-icon svg {
+  width: 6rem;
+  height: 6rem;
+  fill: #adb5bd;
+}
+.bill__empty-title {
+  font-size: 2.2rem;
+  color: #333;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+.bill__empty-text {
+  font-size: 1.6rem;
+  color: #666;
+  margin: 0;
+}
+.bill__info-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.bill__info-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.4rem;
+  color: #555;
+}
+.bill__support-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.bill__support-method {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.4rem;
+  color: #555;
+}
+.bill .card__cta {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.8rem 3rem 2.4rem;
+  flex-wrap: wrap;
+}
+@media only screen and (max-width: 37.5em) {
+  .bill .card__cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .bill__features {
+    align-items: flex-start;
+  }
+  .bill__feature {
+    justify-content: flex-start;
+  }
+}

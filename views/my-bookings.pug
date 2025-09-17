@@ -8,34 +8,42 @@ block content
           span My bookings
         p.heading-box__text= bookings && bookings.length ? `${bookings.length} booking${bookings.length === 1 ? '' : 's'} found` : 'No bookings yet'
 
-    section.section-tours
+    section.section-tours.myb
       if bookings && bookings.length
         .card-container
           each b in bookings
             - const bookedOn = new Date(b.createdAt).toLocaleDateString('en-us', { year: 'numeric', month: 'short', day: '2-digit' });
             .card
               .card__header
-                img.card__picture(role='presentation', src=`/img/tours/${b.tour.imageCover}`)
+                img.card__picture(role='presentation', src=`/img/tours/${b.tour.imageCover}`, alt=`${b.tour.name}`)
                 h3.heading-tertirary
                   span= b.tour.name
               .card__details
-                ul
-                  li
-                    svg
+                ul.myb__details
+                  li.myb__detail
+                    svg.myb__icon
                       use(xlink:href='/img/icons.svg#icon-calendar')
-                    |  Booked on #{bookedOn}
-                  li
-                    svg
+                    span
+                      strong Booked on:
+                      |  #{bookedOn}
+                  li.myb__detail
+                    svg.myb__icon
                       use(xlink:href='/img/icons.svg#icon-clock')
-                    |  #{b.tour.duration} days
-                  li
-                    svg
+                    span
+                      strong Duration:
+                      |  #{b.tour.duration} days
+                  li.myb__detail
+                    svg.myb__icon
                       use(xlink:href='/img/icons.svg#icon-credit-card')
-                    |  $#{b.tour.price}
-                  li
-                    svg
+                    span
+                      strong Price:
+                      |  $#{b.price || b.tour.price}
+                  li.myb__detail
+                    svg.myb__icon
                       use(xlink:href='/img/icons.svg#icon-check')
-                    |  #{b.paid ? 'Paid' : 'Unpaid'}
+                    span
+                      strong Status:
+                      |  #{b.paid ? 'Paid' : 'Unpaid'}
               .card__cta
                 a.btn.btn--green(href=`/tour/${b.tour.slug}`) View tour
                 a.btn.btn--white(href='/billing') Billing
