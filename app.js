@@ -43,6 +43,18 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // Limit requests from same API
+// Note: For distributed rate limiting across multiple servers, use Redis store
+// Example with Redis:
+// const redisClient = require('./utils/redisClient');
+// const limiter = rateLimit({
+//   store: new RedisStore({
+//     client: redisClient.getRedisClient(),
+//     prefix: 'rl:'
+//   }),
+//   max: 100,
+//   windowMs: 60 * 60 * 1000,
+//   message: 'Too many requests from this IP, please try again in an hour!'
+// });
 const limiter = rateLimit({
   max: 100,
   windowMs: 60 * 60 * 1000,

@@ -5,6 +5,7 @@ const dns = require('dns');
 dns.setDefaultResultOrder('ipv4first');
 const mongoose = require('mongoose');
 const app = require('./app');
+//const retryService = require('./services/retryService');
 
 const DB = process.env.DATABASE.replace('<PASSWORD>', process.env.DATABASE_PASSWORD);
 
@@ -27,10 +28,25 @@ const server = app.listen(port, () => {
   console.log(`App running on port ${port}...`);
 });
 
+// Initialize Redis connection
+const redisClient = require('./utils/redisClient');
+redisClient.initRedis().catch(err => {
+  console.error('Failed to initialize Redis:', err);
+});
+
 process.on('unhandledRejection', err => {
   console.log('UNHANDLED REJECTION! 💥 Shutting down...');
   console.log(err.name, err.message);
   server.close(() => {
     process.exit(1);
+  });
+});
+
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+  console.log('SIGTERM received. Shutting down gracefully...');
+  await redisClient.closeRedis();
+  server.close(() => {
+    console.log('Process terminated');
   });
 });

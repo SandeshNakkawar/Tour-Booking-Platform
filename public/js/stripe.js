@@ -37,7 +37,7 @@ let stripe;
       document.head.appendChild(script);
     });
   }
-  stripe = Stripe('pk_test_51Ruh8r2erocVvXKRr2bdpNwjiLsChXC3SXzSRDD4PKDOT12h0edRAefBWZ08FHHBn9IVT87x4aSChqxHXkhTP2cd00C3zooCIo');
+  stripe = Stripe(process.env.STRIPE_PUBLISHABLE_KEY);
 })();
 
 export const bookTour = async tourId => {

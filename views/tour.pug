@@ -126,7 +126,6 @@
 //-     })();
 
 
-
 extends base
 include _reviewCard
 
@@ -226,36 +225,96 @@ block content
         else
           a.btn.btn--green.span-all-rows(href='/login') Log in to book tour
 
-  // ✅ Inline booking handler (with Stripe safety check)
+  // ✅ Inline booking handler (with Stripe safety check and duplicate prevention)
   script.
     (function(){
       const btn = document.getElementById('book-tour');
       if (!btn) return;
+      
+      let isProcessing = false; // Flag to prevent double-clicks
+      
       btn.addEventListener('click', async function(e){
+        // Prevent double-clicks
+        if (isProcessing) {
+          console.log('Booking already in progress, ignoring duplicate click');
+          // Show brief visual feedback that click was ignored
+          const originalBg = e.target.style.backgroundColor;
+          e.target.style.backgroundColor = '#ff6b6b';
+          setTimeout(() => {
+            e.target.style.backgroundColor = originalBg;
+          }, 200);
+          return;
+        }
+        
+        let timeoutId; // Declare timeout ID outside try block for catch access
+        
         try {
           e.preventDefault();
+          isProcessing = true;
+          const originalText = e.target.textContent;
           e.target.textContent = 'Processing...';
+          e.target.disabled = true; // Disable button to prevent clicks
+          e.target.style.cursor = 'not-allowed'; // Visual indicator
+          
           const tourId = e.target.dataset.tourId;
+
+          // Set a timeout to re-enable button after 30 seconds (safety measure)
+          timeoutId = setTimeout(() => {
+            if (isProcessing) {
+              console.warn('Booking request timed out after 30 seconds');
+              e.target.textContent = originalText;
+              e.target.disabled = false;
+              e.target.style.cursor = 'pointer';
+              isProcessing = false;
+              alert('Request timed out. Please try again.');
+            }
+          }, 30000); // 30 seconds timeout
 
           const res = await fetch(`/api/v1/bookings/checkout-session/${tourId}`, { credentials: 'same-origin' });
           const data = await res.json();
 
-          if (!res.ok || !data.session) {
+          // Clear timeout since we got a response
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            // Handle duplicate booking error
+            if (res.status === 409 && data.code === 'DUPLICATE_BOOKING') {
+              alert('You have already booked this tour!');
+              e.target.textContent = originalText;
+              e.target.disabled = false;
+              e.target.style.cursor = 'pointer';
+              isProcessing = false;
+              return;
+            }
             throw new Error(data.message || `Failed to create checkout session (HTTP ${res.status})`);
+          }
+
+          if (!data.session) {
+            throw new Error('No session data received');
           }
 
           if (typeof Stripe === 'undefined') {
             throw new Error('Stripe.js failed to load. Please refresh and try again.');
           }
 
-          const stripe = Stripe('pk_test_51Ruh8r2erocVvXKRr2bdpNwjiLsChXC3SXzSRDD4PKDOT12h0edRAefBWZ08FHHBn9IVT87x4aSChqxHXkhTP2cd00C3zooCIo');
+          const stripe = Stripe('#{process.env.STRIPE_PUBLISHABLE_KEY}');
           await stripe.redirectToCheckout({ sessionId: data.session.id });
 
-          e.target.textContent = 'Book tour now!';
+          // If redirect fails, re-enable button
+          clearTimeout(timeoutId);
+          e.target.textContent = originalText;
+          e.target.disabled = false;
+          e.target.style.cursor = 'pointer';
+          isProcessing = false;
         } catch(err) {
           console.error(err);
+          // Clear timeout on error
+          if (timeoutId) clearTimeout(timeoutId);
           alert(`Booking failed: ${err.message}`);
           e.target.textContent = 'Book tour now!';
+          e.target.disabled = false;
+          e.target.style.cursor = 'pointer';
+          isProcessing = false;
         }
       });
     })();

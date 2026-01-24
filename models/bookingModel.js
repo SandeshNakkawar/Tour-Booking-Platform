@@ -22,8 +22,17 @@ const bookingSchema = new mongoose.Schema({
   paid: {
     type: Boolean,
     default: true
+  },
+  sessionId: {
+    type: String,
+    unique: true,
+    sparse: true, // allows null values but ensures uniqueness when present
+    index: true
   }
 });
+
+// Index for efficient querying (not unique - allows multiple bookings of same tour)
+bookingSchema.index({ tour: 1, user: 1, createdAt: -1 });
 
 bookingSchema.pre(/^find/, function(next) {
   this.populate('user').populate({
